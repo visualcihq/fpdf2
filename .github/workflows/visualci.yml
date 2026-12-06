@@ -1,0 +1,27 @@
+# Sends the reference PDFs (test/**/*.pdf) and the docs images to VisualCI,
+# which renders each page, compares it with the approved version and shows
+# what changed for review, like scripts/compare-changed-pdfs.py does locally.
+name: VisualCI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - run: visualci/collect.sh visualci-out
+      - uses: DocSpring/visualci/clients/github-action@v0.2.32
+        with:
+          token: ${{ secrets.VISUALCI_TOKEN }}
+          upload: visualci-out
